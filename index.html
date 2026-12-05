@@ -79,6 +79,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .card{position:fixed;z-index:8;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(15,17,21,.12);padding:16px 16px 14px;max-height:calc(100% - 160px);overflow:auto;overscroll-behavior:contain}
 .card[hidden]{display:none}
 .card.peek{pointer-events:none}
+.card[data-k=obra]{display:flex;flex-direction:column;overflow:hidden}.card[data-k=obra]>*{flex:none}.card[data-k=obra] .sc{flex:1 1 auto;min-height:80px;overflow:auto;margin:0 -16px -14px;padding:0 16px 14px;overscroll-behavior:contain;border-top:1px solid var(--line)}
 .card button.full{width:100%;height:32px;margin:0 0 8px;border-radius:8px;border:1px solid var(--ink);font-size:12.5px;font-weight:600;color:var(--ink)}.card button.full:hover{background:var(--ink);color:#fff}
 #tabla{position:fixed;inset:0;z-index:20;background:rgba(15,17,21,.35);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}#tabla[hidden]{display:none}
 #tabla .tb{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(1400px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -121,7 +122,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(min-width:701px) and (max-width:1280px){.rot{bottom:auto;top:max(18px,env(safe-area-inset-top))}}
 @media(max-width:700px){
   .card{left:8px!important;right:8px;top:auto!important;bottom:76px;width:auto;max-height:calc(100% - 200px)}
-  .card[data-k=obra]{max-height:44%}
+  .card[data-k=obra]{max-height:58%}.card[data-k=obra] .mes button{width:27px;height:22px}
   .crumb h1{font-size:34px}
   .brand{font-size:11px}
   .sub{font-size:12px}
@@ -628,8 +629,8 @@ const obraCard=()=>{const chips=Array.from({length:NMES},(_,i)=>`<button data-me
       rows+=`<tr><td>${esc(n)}<br><span class="q">${fN(c)} ${u} · ${fN(j,1)} jorn.</span></td><td class="gt">${g}</td></tr>`}}
   return `<div class="k">Programa de obra · 14 meses</div><h3>Mes ${String(OMES).padStart(2,'0')}</h3><div class="mes">${chips}</div>
    ${act.length?`<ul class="act">${act.join('')}</ul>`:`<p style="color:var(--mute)">Sin actividades programadas todavía en este mes.</p>`}
-   <button class="full" data-full>Ver tabla completa</button><table class="prog">${rows}</table>`};
-const openObra=()=>{const d=$('dock').querySelector('[data-ly="obra"]').getBoundingClientRect();HOV=null;openCard(obraCard(),innerWidth,innerHeight/2,'obra');card.dataset.k='obra';
+   <button class="full" data-full>Ver tabla completa</button><div class="sc"><table class="prog">${rows}</table></div>`};
+const openObra=()=>{const o=card.querySelector('.sc'),st=o&&card.dataset.k==='obra'?o.scrollTop:0;HOV=null;openCard(obraCard(),innerWidth,innerHeight/2,'obra');card.dataset.k='obra';{const n=card.querySelector('.sc');if(n)n.scrollTop=st}
   card.querySelectorAll('[data-mes]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();OMES=+b.dataset.mes;drawOver();openObra()}));
   card.querySelector('[data-full]').addEventListener('click',e=>{e.stopPropagation();openTabla()})};
 const openTabla=()=>{let m=$('tabla');if(!m){m=document.createElement('div');m.id='tabla';document.body.appendChild(m);
