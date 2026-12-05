@@ -130,10 +130,13 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   .rot{bottom:auto;top:max(16px,env(safe-area-inset-top))}
   .rot button:not(.tg){display:none}
 }
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img,svg{-webkit-user-drag:none;user-drag:none}
+#tabla table{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
-<div id="stage"><div id="world"><svg id="svg" aria-label="Maqueta del edificio"><g id="base"></g></svg><img id="rimg" src="img/render-edificio.webp" alt="Render del proyecto" hidden><svg id="svgF"></svg><svg id="svgO"><g id="over"></g></svg><div id="hl"></div></div></div>
+<div id="stage"><div id="world"><svg id="svg" aria-label="Maqueta del edificio"><g id="base"></g></svg><img id="rimg" draggable="false" src="img/render-edificio.webp" alt="Render del proyecto" hidden><svg id="svgF"></svg><svg id="svgO"><g id="over"></g></svg><div id="hl"></div></div></div>
 
 <div class="top">
   <div class="brand"><svg width="16" height="15" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 1 L25 23 H18.5 L13 12.5 L7.5 23 H1Z" fill="#0f1115"/><path d="M13 16 L15.6 21 H10.4Z" fill="#2563eb"/></svg>Torre · Equipo 2<span id="anc"></span></div>
