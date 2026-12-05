@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#eef0f3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Torre Equipo 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +16,7 @@
    COLOUR gris claro, blanco, negro, acento azul; sol, brisa y Santa Ana con su color de dato
    TYPE Geist 300 para títulos y cifras, 400/500 para texto
    LAYOUT laptop y celular: modelo a sangre; ruta arriba a la izquierda, niveles a la derecha, capas abajo */
-:root{color-scheme:light;--bg:#eef0f3;--ink:#0f1115;--ink2:#2a2f38;--mute:#6b7180;--line:#e3e5ea;--blue:#2563eb;--sun:#f5b301;--sa:#f26a1b;--br:#3aa0e0}
+:root{color-scheme:only light;--bg:#eef0f3;--ink:#0f1115;--ink2:#2a2f38;--mute:#6b7180;--line:#e3e5ea;--blue:#2563eb;--sun:#f5b301;--sa:#f26a1b;--br:#3aa0e0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
 body{color:var(--ink);font:14px/1.5 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -133,6 +136,9 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 img,svg{-webkit-user-drag:none;user-drag:none}
 #tabla table{-webkit-user-select:text;user-select:text}
+html,body{background:var(--bg)!important;color:var(--ink)}
+button,input,select{color:inherit;background-color:transparent}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light}html,body{background:var(--bg)!important;color:var(--ink)!important}}
 </style>
 </head>
 <body>
