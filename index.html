@@ -382,6 +382,7 @@ const draw=()=>{$('rimg').style.opacity=S.v==='edificio'&&S.layer==='obra'?'.35'
   if(S.v==='edificio'&&S.layer==='sol')for(const sn of SUNS)for(const q of sn.p){const[X,Y]=Rt(q[0],q[1]);ext(X,Y,q[2])}
   if(S.v==='edificio'&&WINDS[S.layer])for(const q of[[CX-27,CY-27],[CX+27,CY+27],[CX-27,CY+27],[CX+27,CY-27]]){const[X,Y]=Rt(q[0],q[1]);ext(X,Y,4)}
   const narrow=W<700,pad=narrow?[120,56,90,16]:[110,90,96,110];
+  if(S.v==='edificio'&&S.layer==='obra'){if(narrow)pad[2]=Math.round(H*.58)+84;else pad[1]=Math.max(pad[1],Math.min(400,W*.32))}
   const s=Math.min((W-pad[1]-pad[3])/(n[1]-n[0]),(H-pad[0]-pad[2])/(n[3]-n[2]));
   V.fit={s,ox:pad[3]+(W-pad[1]-pad[3])/2-(n[0]+n[1])/2*s,oy:pad[0]+(H-pad[0]-pad[2])/2-(n[2]+n[3])/2*s};
   setImg(CC.src,{left:V.fit.ox+'px',top:V.fit.oy+'px',width:CC.cw*s+'px',height:CC.ch*s+'px',clipPath:'none'});
@@ -437,7 +438,7 @@ const drawOver=(noHtml)=>{if(useRN()){if(!noHtml)placeHtml();return}
   const poly=(arr,fill,stroke,extra)=>`<polygon points="${arr.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="${stroke||'none'}" ${extra||''}/>`;
   const pl=(arr,stroke,w,extra)=>`<polyline points="${arr.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${w}" vector-effect="non-scaling-stroke" ${extra||''}/>`;
   if(S.v==='edificio'){
-    tags.push({x:6,y:30,z:0,t:'Calle principal'},{x:14.2,y:-6,z:0,t:'Callejón'});
+    if(!(S.layer==='obra'&&innerWidth<700))tags.push({x:6,y:30,z:0,t:'Calle principal'},{x:14.2,y:-6,z:0,t:'Callejón'});
     if(!S.layer){pins.push({kind:'torna',x:2.55,y:19.4,z:.1})}
     /* norte en el suelo */
     
@@ -591,6 +592,7 @@ const dock=$('dock');
 dock.innerHTML=LAYERS.map(([k,t],i)=>(i===7||i===9?'<span class="sep"></span>':'')+`<button data-ly="${k}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${t}</button>`).join('');
 dock.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ly;
   if(k==='clima'){const r=b.getBoundingClientRect();openCard(`<div class="k">Clima</div><h3>Mediterráneo semiárido</h3>${nums([['17.3 °C','media anual'],['42.2°','máx. absoluta'],['0','heladas en 10 años']])}<p style="margin-top:10px;font-size:12px;color:var(--mute)">Irradiación diaria (kWh/m²) · promedio 5.45</p>${bars([3.3,4.3,5.2,6.6,6.8,7.6,7.5,7.0,5.8,4.6,3.7,3.0],8,'#f5b301')}<p>Inviernos frescos y lluviosos, con mínimas de 8 °C; calor de agosto a octubre con picos ligados al Santa Ana.</p><img src="img/climograma.jpg" width="640" height="429" style="aspect-ratio:640/429" alt="Climograma ERA5">`,r.left+r.width/2-150,r.top-260,'clima');return}
+  if(k==='obra'&&S.layer==='obra'&&S.v==='edificio'&&(card.hidden||card.dataset.k!=='obra')){openObra();return}
   const was=S.layer===k;S.sunSel=null;closeCard();S.layer=was?null:k;
   if(S.v!=='edificio'&&!was){const L=S.layer;go({v:'edificio'});S.layer=L}
   if(S.layer==='obra'){render();openObra();return}
@@ -648,7 +650,7 @@ const obraOver=(poly,pl)=>{let h='';const st='vector-effect="non-scaling-stroke"
   if(OMES>=1){h+=poly([[0,0,0],[12,0,0],[12,25,0],[0,25,0]],has('Limpieza de obra')?'rgba(245,158,11,.14)':'rgba(0,0,0,.03)','#d97706',`stroke-width="1" stroke-dasharray="5 4" ${st}`);
     const fz=2.2,fc=has('Obras de protección')?'rgba(245,158,11,.22)':'rgba(120,120,120,.10)';
     for(const sd of[[[0,0],[12,0]],[[12,0],[12,25]],[[0,25],[12,25]],[[0,0],[0,25]]])h+=poly([[...sd[0],0],[...sd[1],0],[...sd[1],fz],[...sd[0],fz]],fc,'#d97706',`stroke-width=".8" ${st}`);
-    if(OMES===1)tags.push({x:12,y:12.5,z:2.6,t:'Protección perimetral · 74 ml',b:1},{x:6,y:22.3,z:0,t:'Trazo 267.6 m²'})}
+    if(OMES===1)tags.push(...(innerWidth<700?[]:[{x:12,y:12.5,z:2.6,t:'Protección perimetral · 74 ml',b:1},{x:6,y:22.3,z:0,t:'Trazo 267.6 m²'}]))}
   // excavación (desplante ≈1.15 m bajo la huella de 12 × 22.3 m)
   const ex=cum('Excavaciones');if(ex>0){const d=-1.15*ex,X=12,Y=22.3;
     h+=poly([[0,0,d],[X,0,d],[X,Y,d],[0,Y,d]],'rgba(120,84,52,.55)','#6b4a2e',`stroke-width="1" ${st}`);
