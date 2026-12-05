@@ -78,7 +78,12 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 .card{position:fixed;z-index:8;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(15,17,21,.12);padding:16px 16px 14px;max-height:calc(100% - 160px);overflow:auto;overscroll-behavior:contain}
 .card[hidden]{display:none}
-.card.peek{pointer-events:none}.card.peek .x{display:none}
+.card.peek{pointer-events:none}
+.card .mes{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 10px}.card .mes button{width:30px;height:24px;border-radius:6px;font-size:11px;border:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}.card .mes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card ul.act{margin:0 0 10px;padding-left:16px;font-size:12.5px}.card ul.act li{margin:2px 0}
+.card table.prog{width:100%;border-collapse:collapse;font-size:11.5px}.card table.prog td{padding:4px 0;border-top:1px solid var(--line);vertical-align:middle}
+.card table.prog tr.pt td{font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em;padding-top:9px;border-top:0}.card .pend{font-weight:500;text-transform:none;color:var(--mute);letter-spacing:0}
+.card .q{color:var(--mute);font-size:10.5px}.card td.gt{white-space:nowrap;text-align:right;width:120px}.card td.gt i{display:inline-block;width:6px;height:10px;margin-left:1.5px;background:#eceef2;border-radius:1.5px}.card td.gt i.w{background:#93b4f5}.card td.gt i.cur{background:#cfd4dc}.card td.gt i.w.cur{background:#1d4ed8}.card.peek .x{display:none}
 .card .k{font-size:11.5px;color:var(--blue);font-weight:500}
 .card h3{margin:2px 28px 6px 0;font-size:20px;font-weight:300;letter-spacing:-.02em;line-height:1.15}
 .card p{margin:6px 0 0;font-size:13px;color:var(--ink2)}
@@ -105,6 +110,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(min-width:701px) and (max-width:1280px){.rot{bottom:auto;top:max(18px,env(safe-area-inset-top))}}
 @media(max-width:700px){
   .card{left:8px!important;right:8px;top:auto!important;bottom:76px;width:auto;max-height:calc(100% - 200px)}
+  .card[data-k=obra]{max-height:44%}
   .crumb h1{font-size:34px}
   .brand{font-size:11px}
   .sub{font-size:12px}
@@ -347,7 +353,7 @@ const setImg=(src,st)=>{const im=$('rimg'),tok=++IMGTOK;
   world.style.transition='none';world.style.opacity=0;
   preload(src).then(()=>{if(tok!==IMGTOK)return;im.src=src;Object.assign(im.style,st);im.hidden=false;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{world.style.transition='opacity .28s ease';world.style.opacity=1}))})};
-const draw=()=>{
+const draw=()=>{$('rimg').style.opacity=S.v==='edificio'&&S.layer==='obra'?'.35':'';
   ['vr','rl','rr'].forEach(i=>$(i).hidden=true);
   if(useRN()){CC=null;drawRN();return}
   CC=CAM[camKey()];V.rot=0;$('svgF').innerHTML='';
@@ -424,6 +430,7 @@ const drawOver=(noHtml)=>{if(useRN()){if(!noHtml)placeHtml();return}
     /* norte en el suelo */
     
     const ly=S.layer;
+    if(ly==='obra'&&CC)h+=obraOver(poly,pl);
     if(ly==='sol'){SUNS.forEach((sn,i)=>{h+=pl(sn.p,sn.c,S.sunSel===i?4:2.6,`class="hit" data-sun="${i}" stroke-linecap="round"`);const m=sn.p.reduce((a,b)=>b[3]>a[3]?b:a);pins.push({x:m[0],y:m[1],z:m[2],kind:'sun',i,col:sn.c})})}
     if(WINDS[ly])for(const w of WINDS[ly]){for(const o of[-7,0,7]){const px=w.dy,py=-w.dx,sx=CX+w.dx*27+px*o,sy=CY+w.dy*27+py*o,ex=CX+w.dx*12+px*o,ey=CY+w.dy*12+py*o,zz=4+(o+7)*.6;
         const a=P(sx,sy,zz),b=P(ex,ey,zz),hl=P(ex+w.dx*2.2+px*1.4,ey+w.dy*2.2+py*1.4,zz),hr=P(ex+w.dx*2.2-px*1.4,ey+w.dy*2.2-py*1.4,zz),tp=P(ex-w.dx*.6,ey-w.dy*.6,zz);
@@ -527,7 +534,7 @@ const hoverIn=(p,x,y)=>{HOV=pinKey(p);
   else if(p.kind==='unit'){S.hovU=p.key;drawOver(1);const u=UNITS[S.l].find(q=>q.key===p.key);openCard(`<div class="k">${S.l?'Nivel '+LV[S.l].s:'Planta baja'}</div><h3>Depto ${esc(unitId(S.l,p.key))}</h3>${u?`<p>${u.room.area.toFixed(2)} m² libres</p>`:''}<p style="font-size:12px;color:var(--mute)">Toca para ver el departamento</p>`,x,y,HOV)}
   else onPin(p,x,y);HOV=pinKey(p)};
 const hoverOut=p=>{if(HOV!==pinKey(p))return;if(S.hovL!=null||S.hovU!=null){S.hovL=null;S.hovU=null;drawOver(1);setUI()}card.hidden=true;S.pick=null;HOV=null};
-const openCard=(html,x,y,key)=>{card.classList.toggle('peek',!!HOV);card.innerHTML='<button class="x" aria-label="Cerrar">✕</button>'+html;card.hidden=false;S.pick={k:key};
+const openCard=(html,x,y,key)=>{card.classList.toggle('peek',!!HOV);card.dataset.k='';card.innerHTML='<button class="x" aria-label="Cerrar">✕</button>'+html;card.hidden=false;S.pick={k:key};
   card.querySelector('.x').addEventListener('click',closeCard);
   const pos=()=>{if(innerWidth<=700){card.style.left='';card.style.top='';return}const W=innerWidth,H=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight;
     let L,T;if(key==='clima'){L=x+150-cw/2;T=H-ch-84}else{const g=HOV?44:22;L=x+g;T=y-ch/2;if(L+cw>W-70)L=x-cw-g}
@@ -566,14 +573,15 @@ const onPin=(p,x,y)=>{if(p.kind==='lvl'){go({v:'nivel',l:p.li});return}const k=p
 };
 
 /* ================= Capas del dock ================= */
-const ICO={sol:'<circle cx="8" cy="8" r="3.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/>',vientos:'<path d="M1 6h9a2 2 0 1 0-2-2M1 10h12a2 2 0 1 1-2 2"/>',santa:'<path d="M1 8h10M8 4l4 4-4 4M3 4l2 4-2 4"/>',topo:'<path d="M1 12c3-4 5-4 7-2s4 2 7-3M1 8c3-3 5-3 7-1"/>',norma:'<path d="M2 14V4l6-3 6 3v10M2 9h12"/>',veg:'<path d="M8 15V8M8 8C8 4 5 2 2 2c0 4 3 6 6 6zM8 10c0-3 3-5 6-5 0 3-3 5-6 5z"/>',estr:'<path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/>',clima:'<path d="M8 2v8M6 4h4"/><circle cx="8" cy="12" r="2.5"/>',ubic:'<path d="M8 15s5-5 5-9A5 5 0 0 0 3 6c0 4 5 9 5 9z"/><circle cx="8" cy="6" r="1.6"/>'};
-const LAYERS=[['sol','Sol'],['vientos','Vientos'],['santa','Santa Ana'],['topo','Topografía'],['norma','Normativa'],['veg','Vegetación'],['estr','Estrategias'],['clima','Clima'],['ubic','Ubicación']];
+const ICO={obra:'<path d="M2 14h12M4 14V8h8v6M6 8V5h4v3M8 5V2"/>',sol:'<circle cx="8" cy="8" r="3.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/>',vientos:'<path d="M1 6h9a2 2 0 1 0-2-2M1 10h12a2 2 0 1 1-2 2"/>',santa:'<path d="M1 8h10M8 4l4 4-4 4M3 4l2 4-2 4"/>',topo:'<path d="M1 12c3-4 5-4 7-2s4 2 7-3M1 8c3-3 5-3 7-1"/>',norma:'<path d="M2 14V4l6-3 6 3v10M2 9h12"/>',veg:'<path d="M8 15V8M8 8C8 4 5 2 2 2c0 4 3 6 6 6zM8 10c0-3 3-5 6-5 0 3-3 5-6 5z"/>',estr:'<path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/>',clima:'<path d="M8 2v8M6 4h4"/><circle cx="8" cy="12" r="2.5"/>',ubic:'<path d="M8 15s5-5 5-9A5 5 0 0 0 3 6c0 4 5 9 5 9z"/><circle cx="8" cy="6" r="1.6"/>'};
+const LAYERS=[['sol','Sol'],['vientos','Vientos'],['santa','Santa Ana'],['topo','Topografía'],['norma','Normativa'],['veg','Vegetación'],['estr','Estrategias'],['clima','Clima'],['ubic','Ubicación'],['obra','Obra']];
 const dock=$('dock');
-dock.innerHTML=LAYERS.map(([k,t],i)=>(i===7?'<span class="sep"></span>':'')+`<button data-ly="${k}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${t}</button>`).join('');
+dock.innerHTML=LAYERS.map(([k,t],i)=>(i===7||i===9?'<span class="sep"></span>':'')+`<button data-ly="${k}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${t}</button>`).join('');
 dock.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ly;
   if(k==='clima'){const r=b.getBoundingClientRect();openCard(`<div class="k">Clima</div><h3>Mediterráneo semiárido</h3>${nums([['17.3 °C','media anual'],['42.2°','máx. absoluta'],['0','heladas en 10 años']])}<p style="margin-top:10px;font-size:12px;color:var(--mute)">Irradiación diaria (kWh/m²) · promedio 5.45</p>${bars([3.3,4.3,5.2,6.6,6.8,7.6,7.5,7.0,5.8,4.6,3.7,3.0],8,'#f5b301')}<p>Inviernos frescos y lluviosos, con mínimas de 8 °C; calor de agosto a octubre con picos ligados al Santa Ana.</p><img src="img/climograma.jpg" width="640" height="429" style="aspect-ratio:640/429" alt="Climograma ERA5">`,r.left+r.width/2-150,r.top-260,'clima');return}
   const was=S.layer===k;S.sunSel=null;closeCard();S.layer=was?null:k;
   if(S.v!=='edificio'&&!was){const L=S.layer;go({v:'edificio'});S.layer=L}
+  if(S.layer==='obra'){render();openObra();return}
   if(S.layer==='veg'||S.layer==='estr'||was&&(k==='veg'||k==='estr')){delete SC['edificio|'+S.l+'|'+S.u]}
   render()}));
 
@@ -587,6 +595,54 @@ const crumb=$('crumb'),sub=$('sub'),lvNav=$('lv');
 lvNav.innerHTML=LV.slice().reverse().map(l=>`<button data-l="${LV.indexOf(l)}">${l.s==='PB'?'PB':'N'+l.s}</button>`).join('');
 lvNav.querySelectorAll('button').forEach(b=>{const li=+b.dataset.l;b.addEventListener('click',()=>go({v:'nivel',l:li}));
   b.addEventListener('pointerenter',e=>{if(S.v==='edificio'&&!S.layer&&e.pointerType==='mouse'){CURH=li;showLvl(li)}});b.addEventListener('pointerleave',e=>{if(S.v==='edificio'&&!S.layer&&e.pointerType==='mouse'){CURH=null;showLvl(null)}})});
+
+/* programa de obra (Excel del equipo) */
+const PROG=[
+ ['1. Preliminares',[['Limpieza de obra',300,'m²',300,{1:1}],['Trazo y nivelación',267.6,'m²',300,{1:1}],['Bodegas',8,'m²',16,{1:1}],['Oficinas',6,'m²',16,{1:1}],['Sanitarios',3,'pza/mes',3,{1:1}],['Obras de protección',74,'ml',100,{1:1}]]],
+ ['2. Cimentación',[['Excavaciones',307.01,'m³',4.5,{1:1/3,2:1/3,3:1/3}],['Armado de acero',16622.1,'kg',700,{2:.5,3:.5}],['Colado',214.43,'m³',21,{3:1}],['Relleno',35.37,'m³',3,{3:1}],['Acarreos fuera de obra (15 km)',6133.57,'m³/km',250,{4:1}]]],
+ ['3. Estructura',['Muros planta baja','Entrepiso 1','Muros N2','Entrepiso 2','Muros N3','Entrepiso 3','Muros N4','Entrepiso 4','Muros N5','Entrepiso 5','Muros N6','Entrepiso 6','Muros N7','Entrepiso 7','Azotea','Estacionamiento']],
+ ['4. Instalaciones',['Agua potable','Drenaje sanitario','Drenaje pluvial','Eléctrico','Contra incendio','HVAC','Voz y datos','Equipos estacionamiento']],
+ ['5. Acabados',['Firme','Muros planta baja','Entrepiso 1','Muros N2','Entrepiso 2','Muros N3','Entrepiso 3','Muros N4','Entrepiso 4','Muros N5','Entrepiso 5','Muros N6','Entrepiso 6','Muros N7','Entrepiso 7']],
+ ['6. Obras exteriores',['Acceso controlado','Jardinería','Equipamiento']],
+ ['7. Pruebas y entregas',['Agua potable','Drenaje sanitario','Drenaje pluvial','Eléctrico','Contra incendio','HVAC','Voz y datos']]];
+const NMES=14;let OMES=1;
+const fN=(n,d=2)=>n.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const obraCard=()=>{const chips=Array.from({length:NMES},(_,i)=>`<button data-mes="${i+1}" class="${i+1===OMES?'on':''}">${String(i+1).padStart(2,'0')}</button>`).join('');
+  const act=[];let rows='';
+  for(const[pt,subs]of PROG){const prog=typeof subs[0]!=='string';
+    rows+=`<tr class="pt"><td colspan="3">${esc(pt)}${prog?'':' <span class="pend">por programar</span>'}</td></tr>`;
+    if(!prog)continue;
+    for(const[n,c,u,r,m]of subs){const j=c/r;if(m[OMES])act.push(`<li><b>${esc(n)}</b> · ${fN(c*m[OMES])} ${u}</li>`);
+      const g=Array.from({length:NMES},(_,i)=>`<i class="${m[i+1]?'w':''}${i+1===OMES?' cur':''}"></i>`).join('');
+      rows+=`<tr><td>${esc(n)}<br><span class="q">${fN(c)} ${u} · ${fN(j,1)} jorn.</span></td><td class="gt">${g}</td></tr>`}}
+  return `<div class="k">Programa de obra · 14 meses</div><h3>Mes ${String(OMES).padStart(2,'0')}</h3><div class="mes">${chips}</div>
+   ${act.length?`<ul class="act">${act.join('')}</ul>`:`<p style="color:var(--mute)">Sin actividades programadas todavía en este mes.</p>`}
+   <table class="prog">${rows}</table>`};
+const openObra=()=>{const d=$('dock').querySelector('[data-ly="obra"]').getBoundingClientRect();HOV=null;openCard(obraCard(),innerWidth,innerHeight/2,'obra');card.dataset.k='obra';
+  card.querySelectorAll('[data-mes]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();OMES=+b.dataset.mes;drawOver();openObra()}))};
+const obraOver=(poly,pl)=>{let h='';const st='vector-effect="non-scaling-stroke"';
+  const has=(n)=>PROG.some(([,subs])=>typeof subs[0]!=='string'&&subs.some(q=>q[0]===n&&q[4][OMES]));
+  const cum=(n)=>{for(const[,subs]of PROG)if(typeof subs[0]!=='string')for(const q of subs)if(q[0]===n){let a=0;for(let i=1;i<=OMES;i++)a+=q[4][i]||0;return a}return 0};
+  // terreno limpio + protección perimetral (74 ml = perímetro del predio)
+  if(OMES>=1){h+=poly([[0,0,0],[12,0,0],[12,25,0],[0,25,0]],has('Limpieza de obra')?'rgba(245,158,11,.14)':'rgba(0,0,0,.03)','#d97706',`stroke-width="1" stroke-dasharray="5 4" ${st}`);
+    const fz=2.2,fc=has('Obras de protección')?'rgba(245,158,11,.22)':'rgba(120,120,120,.10)';
+    for(const sd of[[[0,0],[12,0]],[[12,0],[12,25]],[[0,25],[12,25]],[[0,0],[0,25]]])h+=poly([[...sd[0],0],[...sd[1],0],[...sd[1],fz],[...sd[0],fz]],fc,'#d97706',`stroke-width=".8" ${st}`);
+    if(OMES===1)tags.push({x:12,y:12.5,z:2.6,t:'Protección perimetral · 74 ml',b:1},{x:6,y:22.3,z:0,t:'Trazo 267.6 m²'})}
+  // excavación (desplante ≈1.15 m bajo la huella de 12 × 22.3 m)
+  const ex=cum('Excavaciones');if(ex>0){const d=-1.15*ex,X=12,Y=22.3;
+    h+=poly([[0,0,d],[X,0,d],[X,Y,d],[0,Y,d]],'rgba(120,84,52,.55)','#6b4a2e',`stroke-width="1" ${st}`);
+    h+=poly([[0,0,0],[0,Y,0],[0,Y,d],[0,0,d]],'rgba(150,110,72,.5)','#6b4a2e',`stroke-width=".8" ${st}`);
+    h+=poly([[0,0,0],[X,0,0],[X,0,d],[0,0,d]],'rgba(140,100,64,.55)','#6b4a2e',`stroke-width=".8" ${st}`);
+    if(has('Excavaciones'))tags.push({x:6,y:11,z:d,t:`Excavación ${Math.round(ex*100)} %`,b:1})}
+  // acero
+  const ac=cum('Armado de acero');if(ac>0){const d=-1.15,n=Math.round(14*ac);for(let i=1;i<=n;i++){const y=i*22.3/15;h+=pl([[0.3,y,d+.15],[11.7,y,d+.15]],'#b91c1c',1.1,'opacity=".7"')}for(let i=1;i<=7;i++){const x=i*12/8;h+=pl([[x,0.3,d+.15],[x,22,d+.15]],'#b91c1c',1.1,'opacity=".7"')}
+    if(has('Armado de acero'))tags.push({x:6,y:5,z:d+.2,t:`Armado ${fN(16622.1*ac,0)} kg`})}
+  // colado y relleno
+  if(cum('Colado')>0){const d=-1.15,t=-.35;h+=poly([[0,0,t],[12,0,t],[12,22.3,t],[0,22.3,t]],'rgba(156,163,175,.85)','#4b5563',`stroke-width="1" ${st}`);
+    h+=poly([[0,0,d],[12,0,d],[12,0,t],[0,0,t]],'rgba(120,126,136,.85)','#4b5563',`stroke-width=".8" ${st}`);if(has('Colado'))tags.push({x:6,y:16,z:t,t:'Colado 214.43 m³',b:1})}
+  if(cum('Relleno')>0&&has('Relleno'))tags.push({x:9,y:20,z:0,t:'Relleno 35.37 m³'});
+  if(has('Acarreos fuera de obra (15 km)'))tags.push({x:13.8,y:23,z:0,t:'Acarreos · 6,133.57 m³/km',b:1});
+  return h};
 let SUBT='';const setUI=()=>{
   const parts=[['Edificio',()=>go({v:'edificio'})]];
   if(S.v!=='edificio')parts.push([S.l?'Nivel '+LV[S.l].s:'Planta baja',()=>go({v:'nivel',l:S.l})]);
