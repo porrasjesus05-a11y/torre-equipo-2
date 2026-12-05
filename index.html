@@ -665,6 +665,7 @@ const obraOver=(poly,pl)=>{let h='';const st='vector-effect="non-scaling-stroke"
     h+=poly([[0,0,d],[12,0,d],[12,0,t],[0,0,t]],'rgba(120,126,136,.85)','#4b5563',`stroke-width=".8" ${st}`);if(has('Colado'))tags.push({x:6,y:16,z:t,t:'Colado 214.43 m³',b:1})}
   if(cum('Relleno')>0&&has('Relleno'))tags.push({x:9,y:20,z:0,t:'Relleno 35.37 m³'});
   if(has('Acarreos fuera de obra (15 km)'))tags.push({x:13.8,y:23,z:0,t:'Acarreos · 6,133.57 m³/km',b:1});
+  if(innerWidth<700&&tags.length>1)tags.splice(0,tags.length-1);
   return h};
 let SUBT='';const setUI=()=>{
   const parts=[['Edificio',()=>go({v:'edificio'})]];
