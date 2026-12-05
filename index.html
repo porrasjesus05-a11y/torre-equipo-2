@@ -79,6 +79,17 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .card{position:fixed;z-index:8;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(15,17,21,.12);padding:16px 16px 14px;max-height:calc(100% - 160px);overflow:auto;overscroll-behavior:contain}
 .card[hidden]{display:none}
 .card.peek{pointer-events:none}
+.card button.full{width:100%;height:32px;margin:0 0 8px;border-radius:8px;border:1px solid var(--ink);font-size:12.5px;font-weight:600;color:var(--ink)}.card button.full:hover{background:var(--ink);color:#fff}
+#tabla{position:fixed;inset:0;z-index:20;background:rgba(15,17,21,.35);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}#tabla[hidden]{display:none}
+#tabla .tb{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(1400px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#tabla .th{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px}#tabla .k{font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#tabla h2{margin:2px 0 0;font-size:28px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1}#tabla .th button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);font-size:14px;flex:none}
+#tabla .tw{overflow:auto;padding:0 20px 20px}#tabla table{border-collapse:collapse;font-size:12px;min-width:1150px;width:100%;font-variant-numeric:tabular-nums}
+#tabla th{position:sticky;top:0;background:#fff;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+#tabla td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}#tabla td.n{text-align:right}#tabla td:first-child,#tabla th:first-child{position:sticky;left:0;background:#fff;z-index:1}
+#tabla tr.pt td{font-weight:800;text-transform:uppercase;font-size:11px;padding-top:14px;border-bottom:0}#tabla tr.pt span{font-weight:500;text-transform:none;color:var(--mute)}
+#tabla tr.pend td{color:#9aa0aa}#tabla td.w{background:#dbe6fd;color:#1e3a8a;font-weight:600}#tabla td.cur{background:#f3f4f6}#tabla td.w.cur{background:#b9cdfa}#tabla th.cur{color:var(--ink)}
+@media(max-width:700px){#tabla{padding:8px}#tabla h2{font-size:22px}}
 .card .mes{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 10px}.card .mes button{width:30px;height:24px;border-radius:6px;font-size:11px;border:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}.card .mes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .card ul.act{margin:0 0 10px;padding-left:16px;font-size:12.5px}.card ul.act li{margin:2px 0}
 .card table.prog{width:100%;border-collapse:collapse;font-size:11.5px}.card table.prog td{padding:4px 0;border-top:1px solid var(--line);vertical-align:middle}
@@ -617,9 +628,18 @@ const obraCard=()=>{const chips=Array.from({length:NMES},(_,i)=>`<button data-me
       rows+=`<tr><td>${esc(n)}<br><span class="q">${fN(c)} ${u} · ${fN(j,1)} jorn.</span></td><td class="gt">${g}</td></tr>`}}
   return `<div class="k">Programa de obra · 14 meses</div><h3>Mes ${String(OMES).padStart(2,'0')}</h3><div class="mes">${chips}</div>
    ${act.length?`<ul class="act">${act.join('')}</ul>`:`<p style="color:var(--mute)">Sin actividades programadas todavía en este mes.</p>`}
-   <table class="prog">${rows}</table>`};
+   <button class="full" data-full>Ver tabla completa</button><table class="prog">${rows}</table>`};
 const openObra=()=>{const d=$('dock').querySelector('[data-ly="obra"]').getBoundingClientRect();HOV=null;openCard(obraCard(),innerWidth,innerHeight/2,'obra');card.dataset.k='obra';
-  card.querySelectorAll('[data-mes]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();OMES=+b.dataset.mes;drawOver();openObra()}))};
+  card.querySelectorAll('[data-mes]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();OMES=+b.dataset.mes;drawOver();openObra()}));
+  card.querySelector('[data-full]').addEventListener('click',e=>{e.stopPropagation();openTabla()})};
+const openTabla=()=>{let m=$('tabla');if(!m){m=document.createElement('div');m.id='tabla';document.body.appendChild(m);
+    m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-cerrar]'))m.hidden=true});addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true})}
+  const mh=Array.from({length:NMES},(_,i)=>`<th class="${i+1===OMES?'cur':''}">Mes ${String(i+1).padStart(2,'0')}</th>`).join('');
+  let rows='';for(const[pt,subs]of PROG){const prog=typeof subs[0]!=='string';rows+=`<tr class="pt"><td colspan="${6+NMES}">${esc(pt)}${prog?'':' <span>· por programar</span>'}</td></tr>`;
+    for(const sb of subs){if(!prog){rows+=`<tr class="pend"><td>${esc(sb)}</td><td></td><td></td><td></td><td></td>${'<td></td>'.repeat(NMES)}</tr>`;continue}
+      const[n,c,u,r,mm]=sb;rows+=`<tr><td>${esc(n)}</td><td class="n">${fN(c)}</td><td>${u}</td><td class="n">${fN(r)}</td><td class="n">${fN(c/r)}</td>${Array.from({length:NMES},(_,i)=>`<td class="n${mm[i+1]?' w':''}${i+1===OMES?' cur':''}">${mm[i+1]?fN(c*mm[i+1]):''}</td>`).join('')}</tr>`}}
+  m.innerHTML=`<div class="tb"><div class="th"><div><div class="k">Maestría en Dirección de Obras · Equipo 2 · Administración y Evaluación de Proyectos</div><h2>Programa de actividades</h2></div><button data-cerrar aria-label="Cerrar">✕</button></div>
+   <div class="tw"><table><thead><tr><th>Descripción</th><th>Cantidad</th><th>Unidad</th><th>Rend./jorn.</th><th>No. jorn.</th>${mh}</tr></thead><tbody>${rows}</tbody></table></div></div>`;m.hidden=false};
 const obraOver=(poly,pl)=>{let h='';const st='vector-effect="non-scaling-stroke"';
   const has=(n)=>PROG.some(([,subs])=>typeof subs[0]!=='string'&&subs.some(q=>q[0]===n&&q[4][OMES]));
   const cum=(n)=>{for(const[,subs]of PROG)if(typeof subs[0]!=='string')for(const q of subs)if(q[0]===n){let a=0;for(let i=1;i<=OMES;i++)a+=q[4][i]||0;return a}return 0};
