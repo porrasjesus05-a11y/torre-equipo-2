@@ -557,7 +557,8 @@ const hoverIn=(p,x,y)=>{HOV=pinKey(p);
   else if(p.kind==='unit'){S.hovU=p.key;drawOver(1);const u=UNITS[S.l].find(q=>q.key===p.key);openCard(`<div class="k">${S.l?'Nivel '+LV[S.l].s:'Planta baja'}</div><h3>Depto ${esc(unitId(S.l,p.key))}</h3>${u?`<p>${u.room.area.toFixed(2)} m² libres</p>`:''}<p style="font-size:12px;color:var(--mute)">Toca para ver el departamento</p>`,x,y,HOV)}
   else onPin(p,x,y);HOV=pinKey(p)};
 const hoverOut=p=>{if(HOV!==pinKey(p))return;if(S.hovL!=null||S.hovU!=null){S.hovL=null;S.hovU=null;drawOver(1);setUI()}card.hidden=true;S.pick=null;HOV=null};
-const openCard=(html,x,y,key)=>{card.classList.toggle('peek',!!HOV);card.dataset.k='';card.innerHTML='<button class="x" aria-label="Cerrar">✕</button>'+html;card.hidden=false;S.pick={k:key};
+const ctxKey=()=>S.v+'|'+S.l+'|'+S.u+'|'+S.layer;
+const openCard=(html,x,y,key)=>{card.classList.toggle('peek',!!HOV);card.dataset.k='';card.dataset.ctx=ctxKey();card.innerHTML='<button class="x" aria-label="Cerrar">✕</button>'+html;card.hidden=false;S.pick={k:key};
   card.querySelector('.x').addEventListener('click',closeCard);
   const pos=()=>{if(innerWidth<=700){card.style.left='';card.style.top='';return}const W=innerWidth,H=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight;
     let L,T;if(key==='clima'){L=x+150-cw/2;T=H-ch-84}else{const g=HOV?44:22;L=x+g;T=y-ch/2;if(L+cw>W-70)L=x-cw-g}
@@ -712,7 +713,7 @@ let SUBT='';const setUI=()=>{
   lvNav.querySelectorAll('button').forEach(b=>{const li=+b.dataset.l;b.classList.toggle('on',S.v!=='edificio'&&li===S.l);b.classList.toggle('hov',S.hovL===li)});
   dock.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ly===S.layer));
 };
-const render=()=>{if(S.v==='edificio'){const k='edificio|'+S.l+'|'+S.u;if(!SC[k]||SC[k]._ly!==S.layer){SC[k]=decorate(buildBuilding().concat([]));SC[k]=split(SC[k],1.6);SC[k]._ly=S.layer}}setUI();draw()};
+const render=()=>{if(!card.hidden&&card.dataset.ctx!==ctxKey()){card.hidden=true;card.classList.remove('peek');card.dataset.k='';S.pick=null;S.sunSel=null}HOV=null;try{CURH=null}catch(e){}if(S.v==='edificio'){const k='edificio|'+S.l+'|'+S.u;if(!SC[k]||SC[k]._ly!==S.layer){SC[k]=decorate(buildBuilding().concat([]));SC[k]=split(SC[k],1.6);SC[k]._ly=S.layer}}setUI();draw()};
 
 /* clic en el modelo: niveles */
 svg.addEventListener('pointermove',e=>{if(drag)return;if(S.v!=='edificio'||e.pointerType!=='mouse'||S.layer)return;const d=e.target.dataset||{};const v=d.l!=null?+d.l:d.az?'az':d.tower?'tw':null;if(v!==CURH){CURH=v;showLvl(v)}});
