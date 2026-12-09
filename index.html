@@ -565,7 +565,7 @@ const openCard=(html,x,y,key)=>{card.classList.toggle('peek',!!HOV);card.dataset
     L=Math.max(12,Math.min(L,W-cw-12));T=Math.max(70,Math.min(T,H-ch-84));card.style.left=L+'px';card.style.top=T+'px'};
   pos();card.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',pos,{once:true})});
   card.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act](b)));if(!HOV)placeHtml()};
-const closeCard=()=>{if(card.dataset.k==='obra'){card.dataset.k='';card.hidden=true;S.pick=null;if(S.layer==='obra'){S.layer=null;render()}return}card.hidden=true;S.pick=null;if(S.sunSel!=null){S.sunSel=null;if(S.v==='edificio')draw();return}placeHtml()};
+const closeCard=()=>{const ck=card.dataset.k;if(ck==='obra'||ck==='clima'){card.dataset.k='';card.hidden=true;S.pick=null;if(S.layer===ck){S.layer=null;render()}return}card.hidden=true;S.pick=null;if(S.sunSel!=null){S.sunSel=null;if(S.v==='edificio')draw();return}placeHtml()};
 const nums=a=>'<div class="nums">'+a.map(q=>`<div><b>${q[0]}</b><span>${q[1]}</span></div>`).join('')+'</div>';
 const MES=['E','F','M','A','M','J','J','A','S','O','N','D'];
 const bars=(d,mx,col)=>`<div class="bars">${d.map(v=>`<i style="height:${Math.max(2,v/mx*100)}%;--c:${col}"></i>`).join('')}</div><div class="bl">${MES.map(m=>`<span>${m}</span>`).join('')}</div>`;
@@ -599,13 +599,14 @@ const onPin=(p,x,y)=>{if(p.kind==='lvl'){go({v:'nivel',l:p.li});return}const k=p
 /* ================= Capas del dock ================= */
 const ICO={obra:'<path d="M2 14h12M4 14V8h8v6M6 8V5h4v3M8 5V2"/>',sol:'<circle cx="8" cy="8" r="3.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/>',vientos:'<path d="M1 6h9a2 2 0 1 0-2-2M1 10h12a2 2 0 1 1-2 2"/>',santa:'<path d="M1 8h10M8 4l4 4-4 4M3 4l2 4-2 4"/>',topo:'<path d="M1 12c3-4 5-4 7-2s4 2 7-3M1 8c3-3 5-3 7-1"/>',norma:'<path d="M2 14V4l6-3 6 3v10M2 9h12"/>',veg:'<path d="M8 15V8M8 8C8 4 5 2 2 2c0 4 3 6 6 6zM8 10c0-3 3-5 6-5 0 3-3 5-6 5z"/>',estr:'<path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/>',clima:'<path d="M8 2v8M6 4h4"/><circle cx="8" cy="12" r="2.5"/>',ubic:'<path d="M8 15s5-5 5-9A5 5 0 0 0 3 6c0 4 5 9 5 9z"/><circle cx="8" cy="6" r="1.6"/>'};
 const LAYERS=[['sol','Sol'],['vientos','Vientos'],['santa','Santa Ana'],['topo','Topografía'],['norma','Normativa'],['veg','Vegetación'],['estr','Estrategias'],['clima','Clima'],['ubic','Ubicación'],['obra','Obra']];
+const openClima=()=>{const r=$('dock').querySelector('[data-ly="clima"]').getBoundingClientRect();HOV=null;openCard(`<div class="k">Clima</div><h3>Mediterráneo semiárido</h3>${nums([['17.3 °C','media anual'],['42.2°','máx. absoluta'],['0','heladas en 10 años']])}<p style="margin-top:10px;font-size:12px;color:var(--mute)">Irradiación diaria (kWh/m²) · promedio 5.45</p>${bars([3.3,4.3,5.2,6.6,6.8,7.6,7.5,7.0,5.8,4.6,3.7,3.0],8,'#f5b301')}<p>Inviernos frescos y lluviosos, con mínimas de 8 °C; calor de agosto a octubre con picos ligados al Santa Ana.</p><img src="img/climograma.jpg" width="640" height="429" style="aspect-ratio:640/429" alt="Climograma ERA5">`,r.left+r.width/2-150,r.top-260,'clima');card.dataset.k='clima'};
 const dock=$('dock');
 dock.innerHTML=LAYERS.map(([k,t],i)=>(i===7||i===9?'<span class="sep"></span>':'')+`<button data-ly="${k}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${t}</button>`).join('');
 dock.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ly;
-  if(k==='clima'){const r=b.getBoundingClientRect();openCard(`<div class="k">Clima</div><h3>Mediterráneo semiárido</h3>${nums([['17.3 °C','media anual'],['42.2°','máx. absoluta'],['0','heladas en 10 años']])}<p style="margin-top:10px;font-size:12px;color:var(--mute)">Irradiación diaria (kWh/m²) · promedio 5.45</p>${bars([3.3,4.3,5.2,6.6,6.8,7.6,7.5,7.0,5.8,4.6,3.7,3.0],8,'#f5b301')}<p>Inviernos frescos y lluviosos, con mínimas de 8 °C; calor de agosto a octubre con picos ligados al Santa Ana.</p><img src="img/climograma.jpg" width="640" height="429" style="aspect-ratio:640/429" alt="Climograma ERA5">`,r.left+r.width/2-150,r.top-260,'clima');return}
   const was=S.layer===k;S.sunSel=null;closeCard();S.layer=was?null:k;
   if(S.v!=='edificio'&&!was){const L=S.layer;go({v:'edificio'});S.layer=L}
   if(S.layer==='obra'){render();openObra();return}
+  if(S.layer==='clima'){render();openClima();return}
   if(S.layer==='veg'||S.layer==='estr'||was&&(k==='veg'||k==='estr')){delete SC['edificio|'+S.l+'|'+S.u]}
   render()}));
 
@@ -736,7 +737,7 @@ const up=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');world.classLis
   if(S.v==='edificio'&&t.dataset&&t.dataset.tower){if(HOV==='lvl:tw')return;HOV=null;onPin({kind:'tower'},e.clientX,e.clientY);return}
   if(S.v==='edificio'&&t.dataset&&t.dataset.az){HOV=null;openCard(lvlCard('az'),e.clientX,e.clientY,'az');return}
   if(S.v==='nivel'&&t.dataset.u){go({v:'depto',u:t.dataset.u});return}
-  if(!card.hidden&&card.dataset.k!=='obra')closeCard()};
+  if(!card.hidden&&card.dataset.k!=='obra'&&card.dataset.k!=='clima')closeCard()};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*.0015);const nz=Math.max(.6,Math.min(4,V.zoom*f));const W=innerWidth,H=innerHeight,mx=e.clientX-W/2-V.pan[0],my=e.clientY-H/2-V.pan[1];V.pan[0]-=mx*(nz/V.zoom-1);V.pan[1]-=my*(nz/V.zoom-1);V.zoom=nz;reqView()},{passive:false});
 $('vr').addEventListener('click',()=>{V.render=V.render===false;$('vr').classList.toggle('on',V.render!==false);$('vr').textContent=V.render!==false?'Render':'Modelo';V.pan=[0,0];V.zoom=1;draw()});
