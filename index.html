@@ -335,7 +335,7 @@ const rnKey=()=>{
   if(S.v==='depto')return S.l>0?'dt':'dp';return null};
 const hasRN=()=>false;
 const useRN=()=>!camKey();
-const drawRN=()=>{RN=RNS[rnKey()];const W=innerWidth,H=innerHeight,narrow=W<700,pad=narrow?(S.v==='depto'?[170,54,150,10]:[118,54,96,6]):(S.v==='depto'?[96,230,96,200]:[96,80,90,80]);
+const drawRN=()=>{RN=RNS[rnKey()];const W=innerWidth,H=innerHeight,narrow=W<700,pad=narrow?(S.v==='depto'?[170,54,150,54]:[118,54,96,54]):(S.v==='depto'?[96,230,96,230]:[96,80,90,80]);
   const sc=Math.min((W-pad[1]-pad[3])/RN.w,(H-pad[0]-pad[2])/RN.h),iw=RN.w*sc,ih=RN.h*sc,L=pad[3]+(W-pad[1]-pad[3]-iw)/2,T=pad[0]+(H-pad[0]-pad[2]-ih)/2;
   $('svgF').innerHTML='';setImg(RN.src,{left:L+'px',top:T+'px',width:iw+'px',height:ih+'px',clipPath:'none'});
   gBase.innerHTML='';gOver.innerHTML='';tags=[];pins=[];RN.box=[L,T,iw,ih];const hs=RN.hs;
@@ -391,7 +391,7 @@ const draw=()=>{$('rimg').style.opacity=S.v==='edificio'&&S.layer==='obra'?'.28'
   else{ex2(0,0);ex2(CC.cw,CC.ch)}
   if(S.v==='edificio'&&S.layer==='sol')for(const sn of SUNS)for(const q of sn.p){const[X,Y]=Rt(q[0],q[1]);ext(X,Y,q[2])}
   if(S.v==='edificio'&&WINDS[S.layer])for(const q of[[CX-27,CY-27],[CX+27,CY+27],[CX-27,CY+27],[CX+27,CY-27]]){const[X,Y]=Rt(q[0],q[1]);ext(X,Y,4)}
-  const narrow=W<700,pad=narrow?[120,56,90,16]:[110,90,96,110];
+  const narrow=W<700,pad=narrow?[120,52,90,52]:[110,100,96,100];
   if(S.v==='edificio'&&S.layer==='obra'){if(narrow)pad[2]=Math.round(H*.58)+84;else pad[1]=Math.max(pad[1],Math.min(400,W*.32))}
   const s=Math.min((W-pad[1]-pad[3])/(n[1]-n[0]),(H-pad[0]-pad[2])/(n[3]-n[2]));
   V.fit={s,ox:pad[3]+(W-pad[1]-pad[3])/2-(n[0]+n[1])/2*s,oy:pad[0]+(H-pad[0]-pad[2])/2-(n[2]+n[3])/2*s};
@@ -539,7 +539,7 @@ const levelAt=(cx,cy)=>{const W=innerWidth,H=innerHeight,z=V.zoom,lx=(cx-(W/2+V.
     const a=[Pa[0]-P0[0],Pa[1]-P0[1]],b=[Pz[0]-P0[0],Pz[1]-P0[1]],r=[u-P0[0],v-P0[1]],d=a[0]*b[1]-a[1]*b[0],t=(r[0]*b[1]-r[1]*b[0])/d,zz=(a[0]*r[1]-a[1]*r[0])/d;
     if(t>=lo&&t<=hi&&zz>=0&&zz<21){let li=0;LV.forEach((l,i)=>{if(zz>=l.z)li=i});return li}}return null};
 const northDeg=()=>{const c=CAM.edificio,t=c.th*Math.PI/180,f=c.ph*Math.PI/180,dx=-Math.sin(t)*c.m,dy=Math.cos(t)*Math.sin(f)*c.m;return Math.atan2(dx,-dy)*180/Math.PI};
-const applyView=()=>{const W=innerWidth,H=innerHeight,z=V.zoom;world.style.transform=`translate(${(W/2+V.pan[0]-W/2*z).toFixed(1)}px,${(H/2+V.pan[1]-H/2*z).toFixed(1)}px) scale(${z})`;world.style.setProperty('--iz',(1/z).toFixed(3));$('needle').setAttribute('transform',`rotate(${northDeg()})`)};
+const applyView=()=>{V.pan=[0,0];const W=innerWidth,H=innerHeight,z=V.zoom;world.style.transform=`translate(${(W/2+V.pan[0]-W/2*z).toFixed(1)}px,${(H/2+V.pan[1]-H/2*z).toFixed(1)}px) scale(${z})`;world.style.setProperty('--iz',(1/z).toFixed(3));$('needle').setAttribute('transform',`rotate(${northDeg()})`)};
 
 /* ================= Tarjetas ================= */
 const card=$('card');
@@ -725,7 +725,7 @@ let drag=null,moved=false,pts=new Map(),rq=0;const reqView=()=>{if(rq)return;rq=
 svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];moved=false;svg.setPointerCapture(e.pointerId)});
 svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
   if(pts.size===2){const o=[...pts.entries()].find(q=>q[0]!==e.pointerId)[1];const d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);V.zoom=Math.max(.6,Math.min(4,V.zoom*d1/d0));moved=true}
-  else{const dx=e.clientX-p[0],dy=e.clientY-p[1];if(Math.abs(e.clientX-drag[0])+Math.abs(e.clientY-drag[1])>5){moved=true;svg.classList.add('drag')}if(moved){V.pan[0]+=dx;V.pan[1]+=dy}}
+  else{const dx=e.clientX-p[0],dy=e.clientY-p[1];if(Math.abs(e.clientX-drag[0])+Math.abs(e.clientY-drag[1])>5){moved=true;}}
   pts.set(e.pointerId,[e.clientX,e.clientY]);if(moved){world.classList.add('moving');reqView()}});
 const up=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');world.classList.remove('moving');if(pts.size)return;const was=moved;drag=null;if(was)return;if(e.target.closest&&e.target.closest('#hl button,.card,.dock,.lv,.rot'))return;
   const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&(el.closest('[data-sun],[data-wind],[data-topo],[data-norma]')||el);if(!t||!t.dataset)return;
@@ -739,7 +739,7 @@ const up=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');world.classLis
   if(S.v==='nivel'&&t.dataset.u){go({v:'depto',u:t.dataset.u});return}
   if(!card.hidden&&card.dataset.k!=='obra'&&card.dataset.k!=='clima')closeCard()};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null});
-svg.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*.0015);const nz=Math.max(.6,Math.min(4,V.zoom*f));const W=innerWidth,H=innerHeight,mx=e.clientX-W/2-V.pan[0],my=e.clientY-H/2-V.pan[1];V.pan[0]-=mx*(nz/V.zoom-1);V.pan[1]-=my*(nz/V.zoom-1);V.zoom=nz;reqView()},{passive:false});
+svg.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*.0015);V.zoom=Math.max(.6,Math.min(4,V.zoom*f));V.pan=[0,0];reqView()},{passive:false});
 $('vr').addEventListener('click',()=>{V.render=V.render===false;$('vr').classList.toggle('on',V.render!==false);$('vr').textContent=V.render!==false?'Render':'Modelo';V.pan=[0,0];V.zoom=1;draw()});
 $('rl').addEventListener('click',()=>{V.rot=(V.rot+3)%4;V.pan=[0,0];V.zoom=1;draw()});
 $('rr').addEventListener('click',()=>{V.rot=(V.rot+1)%4;V.pan=[0,0];V.zoom=1;draw()});
