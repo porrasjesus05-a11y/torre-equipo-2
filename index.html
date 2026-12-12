@@ -143,6 +143,8 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 html,body{background:var(--bg)!important;color:var(--ink)}
 button,input,select{color:inherit;background-color:transparent}
 @media (prefers-color-scheme:dark){:root{color-scheme:only light}html,body{background:var(--bg)!important;color:var(--ink)!important}}
+/* Windows "Contraste alto" (Alt izq + Shift izq + Impr Pant): fondo negro y texto verde/amarillo neón. La página conserva sus colores. */
+:root,*,*::before,*::after{forced-color-adjust:none!important;-ms-high-contrast-adjust:none!important}
 </style>
 </head>
 <body>
